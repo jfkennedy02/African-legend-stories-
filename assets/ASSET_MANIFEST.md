@@ -157,3 +157,24 @@ The strongest free visual/rig leads remain Tebogo (Blendkit free plan), Maggadog
 - Automated public-download probe: GitHub Actions run https://github.com/jfkennedy02/African-legend-stories-/actions/runs/53197472499 completed successfully as a test, but the actual model download endpoint returned HTTP 403 and HTML rather than a .blend/.zip file.
 - No model bytes were downloaded; no artifact exists. Do not mark Etalolo as acquired or tested in Blender. The 403 is an access restriction; do not bypass it.
 - Result: promising child-Akin candidate visually/description-wise, but blocked pending an authorised account/browser download or a different openly downloadable rigged asset.
+
+
+## 2027-01-01 — Additional child-character review
+
+### Canino3d cartoon Black boy — promising, not yet acquired
+- Official listing: https://sketchfab.com/3d-models/free-stylized-cartoon-game-boy-character-rigged-92b4b22d14194be191c0df00f6e62b3d
+- Listing identifies a high-quality cartoon Black boy, rigged and ready for animation, with more than 100 facial blendshapes and high-quality textures.
+- Licence shown on the listing: Creative Commons Attribution (CC BY); creator attribution is required.
+- The public listing includes a “Download 3D Model” control. The model page and download archive could not be retrieved through the available web session, so no model bytes have been acquired and no Blender inspection has occurred.
+- Decision: strongest child-Akin lead so far. Use only after obtaining the original archive through the official Sketchfab download flow, recording creator attribution, and testing its rig and facial controls in Blender.
+
+### TurboSquid Cartoon Young Boy Rigged — rejected for character identity
+- Listing: https://www.turbosquid.com/3d-models/cartoon-young-boy-rigged-model-2429764
+- The free listing describes a Blender 4.3 model with 47,697 polygons, Auto-Rig Pro IK/FK rig, 18 facial expressions, 7 eyebrow shapes, 10 mouth poses and 41 hand gestures. It is under TurboSquid's Standard License.
+- Preview images show a very pale-skinned child with short light hair, a modern black hoodie and blue trousers. This does not meet the African child character design requirement for Akin.
+- Decision: reject for the series, despite the strong technical feature list. Do not try to pass it off as culturally suitable by simply recolouring its skin.
+
+### Access and production status
+- No new character archive was downloaded in this review.
+- No new character has passed Blender file inspection or the animation acceptance gate.
+- The next legitimate route for the Canino3d candidate is an account-authorised download from its official Sketchfab page. Do not bypass the platform's access controls or share account passwords/tokens in chat.
