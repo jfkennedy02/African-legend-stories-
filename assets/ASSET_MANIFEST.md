@@ -132,3 +132,20 @@ Additional public listings checked:
 
 ### Production decision
 Do not buy assets or start a paid subscription. Continue with free assets whose licences permit the intended use. The Maggadog and KingMajor Sketchfab listings are the next CC BY technical candidates; confirm exact download access and inspect the files before any production use. If a platform requires account-authorized download, pause rather than requesting credentials in chat or bypassing its access controls.
+
+
+## Character search update — 2027-01-01
+
+Further listings were checked. These are leads only; none has been downloaded or integrated in this update.
+
+| Candidate | Creator/source | Listing evidence | Licence / access | Decision |
+|---|---|---|---|---|
+| Free Stylized Male Character with Facial Rig | Jonniekomen via CGTrader — https://www.cgtrader.com/free-3d-models/character/man/free-stylized-male-character-fully-rigged-3d-model-for-blender | Free native BLEND, 14.3 MB; listing describes body and facial rigs, PBR textures and materials; published 2026-11-06. | Royalty Free marked “no AI”; do not use in this AI-assisted production unless the creator/platform explicitly confirms the intended workflow is permitted. | Excluded for now despite promising rig description. |
+| African Merchant | Introspective Mnisi via Blendkit — https://www.blendkit.com/asset-gallery-detail/0f6ed285-cf56-485a-8aea-37c932e4d2fa | Listing describes rigged production-ready character and one walk-cycle animation; 43,205 polygons; 84.9 MiB. | Full Plan only; not available under the free plan. | Do not use; paid access conflicts with free-only constraint. |
+| Black Guy (Mixamo-rigged) | Veterock via Sketchfab — https://sketchfab.com/3d-models/black-guy-c8e265cee2144247b2e0cc05e29f76c2 | Mid-poly model; listing says rigged in Mixamo; 290.7k triangles. | CC BY; attribution required. | Backup technical candidate; contemporary appearance and high polygon count need review. |
+| Black Guy 2 (Mixamo-rigged) | Veterock via Sketchfab — https://sketchfab.com/3d-models/black-guy-2-f97bc210a62d4457a9f039f1c05f872a | Mid-poly model; listing says rigged in Mixamo; 184k triangles. | CC BY; attribution required. | Backup technical candidate; contemporary appearance needs review. |
+| Young Black Man Character | noisychain via Sketchfab — https://sketchfab.com/3d-models/young-black-man-character-efd0a961bc704668b0a1fdf8f2d96606 | Low-poly, full rig and blend shapes described; 15.1k triangles. | CC BY; attribution required. | Potential lightweight rig test; visual style and downloadable file remain unverified. |
+| Free Animated Male Character in Blender | gbarzu via Sketchfab — https://sketchfab.com/3d-models/free-animated-male-character-in-blender-c1ab1ccbd3d74291a70e7c54787cce96 | Blender-made, fully rigged with some animations; 57.8k triangles. | CC BY; attribution required. | Possible animation pipeline test, but not confirmed as African character or period-appropriate. |
+
+### Current next step
+The strongest free visual/rig leads remain Tebogo (Blendkit free plan), Maggadog (Sketchfab CC BY), Canino3d's cartoon boy (Sketchfab CC BY), and KingMajor's IK/face-rig model (Sketchfab CC BY). Actual download, file inspection and animation tests remain outstanding. No new character has passed the production acceptance gate.
