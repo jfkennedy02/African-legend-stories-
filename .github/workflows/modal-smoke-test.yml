@@ -35,3 +35,11 @@ jobs:
 
       - name: Run CPU-only Blender smoke test on Modal
         run: modal run modal_app.py
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: african-legends-smoke-test-video
+          path: renders/african_legends_smoke_test.mp4
+          if-no-files-found: error
+          retention-days: 14
