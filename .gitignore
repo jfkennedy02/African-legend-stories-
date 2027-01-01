@@ -1,0 +1,23 @@
+# Blender
+*.blend1
+*.blend2
+*.blend~
+*.blend1
+*.blend2
+
+# Render output
+renders/
+*.mp4
+*.mov
+*.png
+*.exr
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
