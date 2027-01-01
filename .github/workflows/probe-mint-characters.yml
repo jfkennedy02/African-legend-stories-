@@ -1,0 +1,22 @@
+name: Probe Free African Character Rigs
+
+on:
+  push:
+    paths:
+      - "tools/probe_mint_characters.py"
+      - ".github/workflows/probe-mint-characters.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download and inspect CC0 African GLB candidates
+        run: python tools/probe_mint_characters.py
