@@ -149,3 +149,11 @@ Further listings were checked. These are leads only; none has been downloaded or
 
 ### Current next step
 The strongest free visual/rig leads remain Tebogo (Blendkit free plan), Maggadog (Sketchfab CC BY), Canino3d's cartoon boy (Sketchfab CC BY), and KingMajor's IK/face-rig model (Sketchfab CC BY). Actual download, file inspection and animation tests remain outstanding. No new character has passed the production acceptance gate.
+
+
+## 2027-01-01 — BlendSwap Etalolo access test (verified)
+
+- Public asset page: https://blendswap.com/blend/19705 (page HTTP 200; title “Very Bad Kid”). Listing describes Etalolo as a rigged African cartoon-style boy and states CC-BY.
+- Automated public-download probe: GitHub Actions run https://github.com/jfkennedy02/African-legend-stories-/actions/runs/53197472499 completed successfully as a test, but the actual model download endpoint returned HTTP 403 and HTML rather than a .blend/.zip file.
+- No model bytes were downloaded; no artifact exists. Do not mark Etalolo as acquired or tested in Blender. The 403 is an access restriction; do not bypass it.
+- Result: promising child-Akin candidate visually/description-wise, but blocked pending an authorised account/browser download or a different openly downloadable rigged asset.
