@@ -40,7 +40,7 @@ for href,label,cls in p.links:
     low=(u+" "+label+" "+cls).lower()
     if any(x in low for x in ("download","blend","19705")):
         print("LINK_CANDIDATE",u,"LABEL",label,"CLASS",cls)
-        if re.search(r"\\.(blend|zip)(?:$|[?#])",urlparse(u).path,re.I) or "download" in low:
+        if re.search(r"\.(blend|zip)(?:$|[?#])",urlparse(u).path,re.I) or "download" in low:
             if u not in candidates: candidates.append(u)
 
 downloaded=[]
@@ -53,7 +53,7 @@ for i,u in enumerate(candidates[:12]):
         if q.status_code!=200: continue
         if b"<html" in first.lower() or "text/html" in ctype.lower():
             print("NOT_A_FILE_AUTH_OR_HTML",q.url); continue
-        suffix=".blend" if first.startswith(b"BLENDER") else ".zip" if first.startswith(b"PK\\x03\\x04") else ""
+        suffix=".blend" if first.startswith(b"BLENDER") else ".zip" if first.startswith(bytes.fromhex("504b0304")) else ""
         if not suffix:
             print("UNKNOWN_FILE_FORMAT",first[:24]); continue
         path=os.path.join(OUT,"etalolo"+suffix)
