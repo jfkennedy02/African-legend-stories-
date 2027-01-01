@@ -200,26 +200,51 @@ def place_glb(filename,url,location,scale=1.0,rotation=0.0):
 # Actual downloadable village architecture. These are generic background
 # set-dressing assets, not claims of exact historic Yoruba architecture.
 hut_url="https://mint.gg/free-3d-models/download/african-round-hut.glb"
-place_glb("african-round-hut.glb",hut_url,(-4.8,4.8),1.55,math.radians(-12))
-place_glb("african-round-hut.glb",hut_url,(4.8,7.2),1.35,math.radians(18))
-place_glb("african-round-hut.glb",hut_url,(-4.4,10.8),1.25,math.radians(8))
+hut_objects=[]
+hut_objects += place_glb("african-round-hut.glb",hut_url,(-4.8,4.8),1.55,math.radians(-12))
+hut_objects += place_glb("african-round-hut.glb",hut_url,(4.8,7.2),1.35,math.radians(18))
+hut_objects += place_glb("african-round-hut.glb",hut_url,(-4.4,10.8),1.25,math.radians(8))
 
 # Stylised CC0 trees to better match the Storybook 3D art direction.
 acacia_url="https://mint.gg/free-3d-models/download/low-poly-savanna-acacia-tree.glb"
-for loc,sc,rot in [
+tree_objects=[]
+tree_roots=[]
+for index,(loc,sc,rot) in enumerate([
     ((-7.0,2.5),2.7,-.2),((7.0,4.8),2.5,.3),
     ((-6.8,9.5),2.8,.1),((7.2,11.5),2.6,-.25),
     ((-2.9,12.0),2.2,.4),((3.2,13.0),2.3,-.3)
-]:
-    place_glb("low-poly-savanna-acacia-tree.glb",acacia_url,loc,sc,rot)
+]):
+    objs=place_glb("low-poly-savanna-acacia-tree.glb",acacia_url,loc,sc,rot)
+    tree_objects += objs
+    tree_roots.append((objs,loc,index))
 
 palm_url="https://mint.gg/free-3d-models/download/low-poly-tall-palm-tree.glb"
-place_glb("low-poly-tall-palm-tree.glb",palm_url,(-8.0,6.5),2.7,math.radians(12))
-place_glb("low-poly-tall-palm-tree.glb",palm_url,(8.0,8.8),2.8,math.radians(-15))
+tree_roots.append((place_glb("low-poly-tall-palm-tree.glb",palm_url,(-8.0,6.5),2.7,math.radians(12)),(-8.0,6.5),7))
+tree_roots.append((place_glb("low-poly-tall-palm-tree.glb",palm_url,(8.0,8.8),2.8,math.radians(-15)),(8.0,8.8),8))
 
 cartoon_tree_url="https://mint.gg/free-3d-models/download/cartoon-stylized-tree.glb"
-place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(-3.9,8.0),1.35,math.radians(10))
-place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(4.2,10.5),1.4,math.radians(-8))
+tree_roots.append((place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(-3.9,8.0),1.35,math.radians(10)),(-3.9,8.0),9))
+tree_roots.append((place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(4.2,10.5),1.4,math.radians(-8)),(4.2,10.5),10))
+
+# Wind animation: each imported tree is grouped under a pivot at its base.
+# The whole tree gently leans and recovers throughout the shot.
+for objects,loc,index in tree_roots:
+    pivot=bpy.data.objects.new("Wind pivot tree %02d"%index,None)
+    bpy.context.collection.objects.link(pivot)
+    pivot.location=(loc[0],loc[1],0)
+    for obj in objects:
+        world_matrix=obj.matrix_world.copy()
+        obj.parent=pivot
+        obj.matrix_world=world_matrix
+    phase=index*.61
+    for frame in (1,13,25,37,49,61,73,85,97):
+        angle=.025*math.sin((frame-1)/96*math.tau*2+phase)
+        pivot.rotation_euler[1]=angle
+        pivot.rotation_euler[0]=.012*math.sin((frame-1)/96*math.tau*2+phase*.7)
+        pivot.keyframe_insert(data_path="rotation_euler",frame=frame)
+    if pivot.animation_data and pivot.animation_data.action:
+        for fc in pivot.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation="BEZIER"
 
 # Distant landscape silhouettes add depth beyond the compounds.
 for x,scale in [(-10,1.0),(-6,.8),(6,.9),(10,1.1)]:
@@ -238,6 +263,85 @@ for i in range(6):
 for x,y in [(2.7,1.0),(3.2,1.3),(-2.8,3.5)]:
     sphere("Clay water pot",(x,y,.35),(.28,.28,.38),clay_light)
     cylinder_between("Pot neck",(x,y,.55),(x,y,.68),.13,clay)
+
+# Living village details: grass, cooking fire, smoke, dust and cloth movement.
+# Grass tufts are deliberately low-poly and placed along the path edges.
+grass_mats=[mat("Fresh grass",(.12,.28,.07)),mat("Sunlit grass",(.28,.39,.10))]
+grass_objects=[]
+for i in range(42):
+    gx=-5.8+(i%7)*1.65
+    gy=-2.0+(i//7)*2.65
+    if abs(gx)<2.7: 
+        continue
+    for blade in range(3):
+        bx=gx+(blade-1)*.07
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=.045, radius2=.008, depth=.30,
+                                         location=(bx,gy,.15))
+        blade_obj=bpy.context.object
+        blade_obj.name="Wind-bent grass blade"
+        blade_obj.data.materials.append(grass_mats[(i+blade)%2])
+        grass_objects.append(blade_obj)
+        base=blade_obj.rotation_euler.copy()
+        for frame in (1,13,25,37,49,61,73,85,97):
+            blade_obj.rotation_euler[1]=base[1]+.10*math.sin((frame-1)/96*math.tau*2+i*.55+blade)
+            blade_obj.keyframe_insert(data_path="rotation_euler",frame=frame)
+
+# Cooking fire beside a compound, with animated glow and rising smoke puffs.
+fire_x,fire_y=3.9,2.1
+for i in range(7):
+    a=i*math.tau/7
+    sphere("Cooking fire stone",(fire_x+math.cos(a)*.42,fire_y+math.sin(a)*.35,.14),(.16,.13,.13),wood,12)
+flame_mat=mat("Golden fire",(1.0,.25,.025),.35)
+flame=sphere("Living cooking flame",(fire_x,fire_y,.48),(.20,.18,.42),flame_mat,16)
+flame2=sphere("Inner golden flame",(fire_x-.04,fire_y-.03,.48),(.11,.11,.30),gold,14)
+for obj,phase in ((flame,0),(flame2,1.3)):
+    for frame in (1,7,13,19,25,31,37,43,49,55,61,67,73,79,85,91,97):
+        obj.scale=(.20*(1+.12*math.sin(frame*.42+phase)),.18*(1+.10*math.sin(frame*.37+phase)),.42*(1+.18*math.sin(frame*.55+phase)))
+        obj.keyframe_insert(data_path="scale",frame=frame)
+bpy.ops.object.light_add(type="POINT",location=(fire_x,fire_y,.75))
+fire_light=bpy.context.object
+fire_light.name="Flickering cooking-fire light"
+fire_light.data.color=(1.0,.25,.055)
+fire_light.data.shadow_soft_size=.65
+for frame in (1,7,13,19,25,31,37,43,49,55,61,67,73,79,85,91,97):
+    fire_light.data.energy=90+25*math.sin(frame*.51)+12*math.sin(frame*.93)
+    fire_light.data.keyframe_insert(data_path="energy",frame=frame)
+
+smoke_mat=mat("Soft warm smoke",(.27,.22,.18),1.0)
+for i in range(8):
+    puff=sphere("Rising cooking smoke",(fire_x+(i%3)*.05,fire_y,.85+i*.22),(.12+i*.012,.12+i*.012,.13+i*.015),smoke_mat,12)
+    start=1+i*10
+    for frame in (1,25,49,73,97):
+        progress=(frame+start)%97/97
+        puff.location=(fire_x+.08*math.sin(frame*.08+i),fire_y+.06*math.cos(frame*.07+i),.78+progress*2.0)
+        puff.scale=(.08+progress*.13,.08+progress*.13,.09+progress*.18)
+        puff.keyframe_insert(data_path="location",frame=frame)
+        puff.keyframe_insert(data_path="scale",frame=frame)
+
+# Floating dust motes catch the warm light along the village path.
+dust_mat=mat("Golden dust motes",(1.0,.66,.30),.5)
+for i in range(16):
+    dust=sphere("Drifting golden dust",( ((i*37)%100)/100*5-2.5, -1.5+(i%5)*1.2, .25+(i%4)*.38),
+                (.018,.018,.018),dust_mat,8)
+    for frame in (1,25,49,73,97):
+        dust.location.x+=.10*math.sin(frame*.045+i)
+        dust.location.z+=.08*math.sin(frame*.06+i*.8)
+        dust.keyframe_insert(data_path="location",frame=frame)
+
+# A soft breeze moves the market canopy subtly.
+canopy=bpy.data.objects.get("Market canopy")
+if canopy:
+    for frame in (1,13,25,37,49,61,73,85,97):
+        canopy.rotation_euler[1]=.012*math.sin(frame*.13)
+        canopy.keyframe_insert(data_path="rotation_euler",frame=frame)
+
+# Distant layered hills and tree line break up the empty brown background.
+horizon_mats=[mat("Far forest green",(.055,.16,.075)),mat("Middle forest green",(.075,.21,.09))]
+for i,(hx,hy,sz) in enumerate([(-10,19,1.5),(-5,20,2.0),(0,21,1.7),(5,20,2.2),(10,19,1.6)]):
+    hill=sphere("Layered green village horizon",(hx,hy,1.3),(5.0,1.5,sz),horizon_mats[i%2],20)
+    hill.keyframe_insert(data_path="location",frame=1)
+    hill.location.x+=.10
+    hill.keyframe_insert(data_path="location",frame=97)
 
 # Background villagers: simple silhouettes, intentionally secondary and not hero assets.
 for x,y in [(-2.8,6.0),(3.1,7.5),(-4.2,10.0),(4.1,11.0)]:
@@ -288,6 +392,7 @@ scene.camera.data.dof.use_dof=True; scene.camera.data.dof.focus_object=akin
 scene.camera.data.dof.aperture_fstop=8
 scene.render.filepath=arg_output()
 os.makedirs(os.path.dirname(scene.render.filepath) or ".",exist_ok=True)
+print("ENVIRONMENT_ANIMATION_ENABLED: tree_sway grass_wind fire_flicker rising_smoke drifting_dust camera_dolly")
 print("Rendering African Legends character prototype to",scene.render.filepath)
 bpy.ops.render.render(animation=True)
 with open(scene.render.filepath + ".done", "w", encoding="utf-8") as marker:
