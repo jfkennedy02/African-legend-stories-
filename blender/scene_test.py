@@ -143,7 +143,7 @@ def make_child(name,x,skin,cloth,hairmat,beadmat,variant=0):
                 ("leg_"+side, .78*math.sin(phase+(math.pi if side=="L" else 0))),
                 ("shin_"+side, .30+.48*max(0,math.sin(phase+(math.pi if side=="L" else 0))))
             ]:
-                pb=rig.pose.bones[bn]; pb.rotation_mode="XYZ"; pb.rotation_euler[0]=angle
+                pb=rig.pose.bones[bn]; pb.rotation_mode="XYZ"; pb.rotation_euler[1]=angle
                 pb.keyframe_insert(data_path="rotation_euler",frame=frame)
         rig.location.y=4.2-(frame-1)*.055
         rig.location.z=.035*(1+math.sin(phase*2))
@@ -238,7 +238,7 @@ for objects,loc,index in tree_roots:
         obj.matrix_world=world_matrix
     phase=index*.61
     for frame in (1,13,25,37,49,61,73,85,97):
-        angle=.025*math.sin((frame-1)/96*math.tau*2+phase)
+        angle=.13*math.sin((frame-1)/96*math.tau*2+phase)
         pivot.rotation_euler[1]=angle
         pivot.rotation_euler[0]=.012*math.sin((frame-1)/96*math.tau*2+phase*.7)
         pivot.keyframe_insert(data_path="rotation_euler",frame=frame)
@@ -287,7 +287,7 @@ for i in range(42):
             blade_obj.keyframe_insert(data_path="rotation_euler",frame=frame)
 
 # Cooking fire beside a compound, with animated glow and rising smoke puffs.
-fire_x,fire_y=3.9,2.1
+fire_x,fire_y=2.05,4.0
 for i in range(7):
     a=i*math.tau/7
     sphere("Cooking fire stone",(fire_x+math.cos(a)*.42,fire_y+math.sin(a)*.35,.14),(.16,.13,.13),wood,12)
@@ -313,8 +313,8 @@ for i in range(8):
     start=1+i*10
     for frame in (1,25,49,73,97):
         progress=(frame+start)%97/97
-        puff.location=(fire_x+.08*math.sin(frame*.08+i),fire_y+.06*math.cos(frame*.07+i),.78+progress*2.0)
-        puff.scale=(.08+progress*.13,.08+progress*.13,.09+progress*.18)
+        puff.location=(fire_x+.08*math.sin(frame*.08+i),fire_y+.06*math.cos(frame*.07+i),.78+progress*2.8)
+        puff.scale=(.10+progress*.20,.10+progress*.20,.11+progress*.24)
         puff.keyframe_insert(data_path="location",frame=frame)
         puff.keyframe_insert(data_path="scale",frame=frame)
 
@@ -387,7 +387,7 @@ for i in range(7):
     cx=-12+i*4.0
     cloud=sphere("Distant drifting cloud",(cx,23,9.0+(i%3)*.65),(2.2,1.0,.55),cloud_mat,16)
     for frame in (1,25,49,73,97):
-        cloud.location.x=cx+.65*(frame-1)/96
+        cloud.location.x=cx+2.4*(frame-1)/96
         cloud.keyframe_insert(data_path="location",frame=frame)
 
 scene.render.engine="BLENDER_EEVEE_NEXT"
