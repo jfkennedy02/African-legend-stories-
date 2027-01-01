@@ -240,3 +240,5 @@ scene.render.filepath=arg_output()
 os.makedirs(os.path.dirname(scene.render.filepath) or ".",exist_ok=True)
 print("Rendering African Legends character prototype to",scene.render.filepath)
 bpy.ops.render.render(animation=True)
+with open(scene.render.filepath + ".done", "w", encoding="utf-8") as marker:
+    marker.write("render_complete")
