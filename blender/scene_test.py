@@ -162,7 +162,7 @@ cube("Packed-earth path",(0,-.1,-.005),(5.0,22,.035),clay_light)
 ASSET_DIR="/tmp/african_legends_assets"
 os.makedirs(ASSET_DIR,exist_ok=True)
 
-def fetch_asset(filename,url,min_bytes=50000):
+def fetch_asset(filename,url,min_bytes=1000):
     path=os.path.join(ASSET_DIR,filename)
     if not os.path.exists(path) or os.path.getsize(path)<min_bytes:
         request=urllib.request.Request(url,headers={"User-Agent":"AfricanLegendsStudio/1.0"})
