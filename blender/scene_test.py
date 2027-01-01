@@ -378,8 +378,17 @@ rim.rotation_euler=(math.radians(25),0,math.radians(180))
 
 world=bpy.data.worlds.new("Warm evening sky") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world=world; world.use_nodes=True
-world.node_tree.nodes["Background"].inputs[0].default_value=(.20,.12,.07,1)
-world.node_tree.nodes["Background"].inputs[1].default_value=.35
+world.node_tree.nodes["Background"].inputs[0].default_value=(.20,.34,.49,1)
+world.node_tree.nodes["Background"].inputs[1].default_value=.55
+
+# Soft stylised cloud banks add a visible sky layer; they drift slowly.
+cloud_mat=mat("Warm ivory cloud tops",(.78,.70,.56),1.0)
+for i in range(7):
+    cx=-12+i*4.0
+    cloud=sphere("Distant drifting cloud",(cx,23,9.0+(i%3)*.65),(2.2,1.0,.55),cloud_mat,16)
+    for frame in (1,25,49,73,97):
+        cloud.location.x=cx+.65*(frame-1)/96
+        cloud.keyframe_insert(data_path="location",frame=frame)
 
 scene.render.engine="BLENDER_EEVEE_NEXT"
 scene.eevee.taa_render_samples=24
