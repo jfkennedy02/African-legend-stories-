@@ -176,7 +176,9 @@ def fetch_asset(filename,url,min_bytes=1000):
 def place_glb(filename,url,location,scale=1.0,rotation=0.0):
     filepath=fetch_asset(filename,url)
     before=set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=filepath)
+    import_result = bpy.ops.import_scene.gltf(filepath=filepath)
+    if "FINISHED" not in import_result:
+        raise RuntimeError("Blender GLB importer failed for "+filename+"; operator result: "+str(import_result))
     imported=[obj for obj in bpy.data.objects if obj not in before]
     if not imported:
         raise RuntimeError("GLB imported no objects: "+filename)
