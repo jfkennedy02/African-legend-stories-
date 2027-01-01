@@ -132,12 +132,12 @@ ground=bpy.context.object; ground.name="GROUND_STAGE"; ground.data.materials.app
 
 # Place imported village compounds and vegetation as a layered background.
 for i,(loc,scale,rot) in enumerate([
-    ((-5.4,5,0),1.55,-.15),((5.2,6.3,0),1.5,.15),((-4.8,10,0),1.25,.1),((4.9,11,0),1.25,-.1)
+    ((-4.7,6.3,0),1.55,-.15),((4.7,6.3,0),1.5,.15),((-4.5,10,0),1.25,.1),((4.5,10.5,0),1.25,-.1)
 ]):
     import_prop(hut_url,"hut_%02d"%i,loc,scale,rot)
 for i,(key,url,loc,scale,rot) in enumerate([
-    ("tree",tree_url,(-5,1,0),1.45,.1),("tree",tree_url,(5.1,2,0),1.5,-.1),
-    ("acacia",acacia_url,(-7,8,0),2.3,.15),("acacia",acacia_url,(7,9,0),2.3,-.15)
+    ("tree",tree_url,(-3.7,2.8,0),1.55,.1),("tree",tree_url,(3.7,3.0,0),1.55,-.1),
+    ("acacia",acacia_url,(-5.4,8,0),2.3,.15),("acacia",acacia_url,(5.4,8.5,0),2.3,-.15)
 ]):
     import_prop(url,key+"_%02d"%i,loc,scale,rot)
 
@@ -146,11 +146,11 @@ akin,akin_rig,akin_actions=import_character(char_path,"AKIN",(-2.4,0,0),(0.95,0.
 sango,sango_rig,sango_actions=import_character(char_path,"SANGO",(2.4,0,0),(1.0,0.80,0.82))
 
 # Camera: vertical two-shot, gentle dolly forward.
-bpy.ops.object.camera_add(location=(0,-10,3.2))
-cam=bpy.context.object; scene.camera=cam; cam.data.lens=38
-look_at(cam,(0,1.5,1.0))
-cam.location.y=-10; cam.keyframe_insert(data_path="location",frame=1)
-cam.location.y=-8.5; cam.keyframe_insert(data_path="location",frame=120)
+bpy.ops.object.camera_add(location=(0,-9.5,3.5))
+cam=bpy.context.object; scene.camera=cam; cam.data.lens=45
+look_at(cam,(0,2.5,1.15))
+cam.location.y=-9.5; cam.keyframe_insert(data_path="location",frame=1)
+cam.location.y=-8.4; cam.keyframe_insert(data_path="location",frame=120)
 for fc in cam.animation_data.action.fcurves:
     for kp in fc.keyframe_points: kp.interpolation="BEZIER"
 
@@ -167,8 +167,18 @@ for loc,power,color,size in [
 
 world=bpy.data.worlds.new("Village afternoon sky")
 scene.world=world; world.use_nodes=True
-world.node_tree.nodes["Background"].inputs[0].default_value=(.34,.48,.62,1)
-world.node_tree.nodes["Background"].inputs[1].default_value=.55
+world_nodes=world.node_tree.nodes
+world_links=world.node_tree.links
+background=world_nodes["Background"]
+sky=world_nodes.new("ShaderNodeTexSky")
+sky.sky_type="NISHITA"
+sky.sun_elevation=math.radians(36)
+sky.sun_rotation=math.radians(128)
+sky.air_density=1.1
+sky.dust_density=.8
+sky.ozone_density=1.0
+world_links.new(sky.outputs["Color"],background.inputs["Color"])
+background.inputs["Strength"].default_value=.35
 
 scene.render.engine="BLENDER_EEVEE_NEXT"
 scene.eevee.taa_render_samples=24
