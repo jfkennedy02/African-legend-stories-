@@ -86,3 +86,9 @@ Do not accept an imported character merely because it loads. Before hero use, in
 7. Exact source, creator, licence and attribution are recorded.
 
 No new custom character, prop, tree, building or environment modelling is authorised. Use existing downloadable assets only. Minor material/transform/rig retargeting and scene assembly are allowed.
+
+
+## Blendkit download access test — 2027-01-01
+- Tebogo's public asset page identifies it as a free, rigged stylised African male character, Blender 3.6+, 32,402 polygons, 2.3 MiB, Royalty Free.
+- A direct metadata request to Blendkit's API from a GitHub-hosted cloud runner returned HTTP 403. No character file was downloaded, and the character has not been integrated or tested.
+- The repository now contains a diagnostic probe. The next viable route is the official Blendkit add-on in an authorized Blender session or an approved browser session; do not pass passwords or API tokens through chat.
