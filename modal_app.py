@@ -36,8 +36,10 @@ def render_smoke_test():
         ],
         check=True,
     )
-    if not os.path.isfile(output) or os.path.getsize(output) == 0:
-        raise RuntimeError("Blender did not produce a non-empty MP4")
+    if not os.path.isfile(output + ".done"):
+        raise RuntimeError("Blender did not finish the scene render; completion marker is missing")
+    if not os.path.isfile(output) or os.path.getsize(output) < 10000:
+        raise RuntimeError("Blender output is missing or unexpectedly small")
     volume.commit()
     with open(output, "rb") as video:
         return video.read()
