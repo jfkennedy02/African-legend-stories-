@@ -141,7 +141,7 @@ def make_child(name,x,skin,cloth,hairmat,beadmat,variant=0):
                 ("arm_"+side, .72*math.sin(phase+(0 if side=="L" else math.pi))),
                 ("forearm_"+side, -.25-.18*math.sin(phase+(0 if side=="L" else math.pi))),
                 ("leg_"+side, .78*math.sin(phase+(math.pi if side=="L" else 0))),
-                ("shin_"+side, .30+.48*max(0,math.sin(phase+(math.pi if side=="L" else 0)))
+                ("shin_"+side, .30+.48*max(0,math.sin(phase+(math.pi if side=="L" else 0))))
             ]:
                 pb=rig.pose.bones[bn]; pb.rotation_mode="XYZ"; pb.rotation_euler[0]=angle
                 pb.keyframe_insert(data_path="rotation_euler",frame=frame)
