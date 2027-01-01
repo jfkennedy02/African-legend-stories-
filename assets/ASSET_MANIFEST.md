@@ -118,3 +118,17 @@ All three are confirmed static mesh files and are rejected as hero characters in
 2. Inspect armature hierarchy, skin weights, materials, facial controls and included animation actions in Blender headless.
 3. Run a short test animation with walk, run, turn, arm gesture and facial expression; inspect rendered frames for deformation and foot contact.
 4. Only after passing these checks, dress/prop and stage the character using existing licensed assets. No custom modelling.
+
+
+## Further rigged character search — 2027-01-01
+
+Additional public listings checked:
+- Maggadog, “A rigged, animated black African male character” (Sketchfab): https://sketchfab.com/3d-models/a-rigged-animated-black-african-male-character-6507aba4e704464086e3ff528e3635e2 . Listing describes facial and body singing animation; CC BY attribution required. Promising for a technical animation test, but modern styling and singing-specific actions may not fit Ṣàngó. Downloadable file still needs inspection.
+- Shockwave7, “Stylized African Male” (Sketchfab): https://sketchfab.com/3d-models/stylized-african-male-dd7ae3a7ea124952a513d85b94be30a8 . Listing says Free Standard and marks the asset NoAI. Do not use in a generative-AI workflow unless exact terms and intended workflow are confirmed; rig status is not file-verified.
+- MotionStudioArts, “Black Lowpoly Character Rigged For UE4” (Sketchfab): https://sketchfab.com/3d-models/black-lowpoly-character-rigged-for-ue4-a76c754f01c44e36915b96609788168d . Listing says rigged in AutoRig Pro and CC BY; attribution required. Could be a rig/animation test candidate, but its contemporary DJ styling is not suitable as Ṣàngó without a permitted clothing solution.
+- KingMajor, “Stylized Male Character (IK Rig & Face Rig)” (Sketchfab): https://sketchfab.com/3d-models/stylized-male-character-ik-rig-face-rig-7166314022fa454793ca729343468bef . Listing describes IK and facial rig; CC BY attribution required. Visual fit and downloadable archive still need inspection.
+- CGTrader “Introspective”: https://www.cgtrader.com/free-3d-models/character/man/introspective . Free native BLEND, listed as rigged, but licence is Royalty Free (no AI). Exclude from any use that could conflict with its NoAI restriction; do not make it a production dependency.
+- CGTrader “African Man Stylized Rigged”: https://www.cgtrader.com/3d-models/character/man/character-african-man-stylized-401090f2-ae28-4377-a4a8-0e87286debbc . Strong visual/technical description, including facial controls, but it is paid and Royalty Free (no AI); not compatible with the current free-assets-only requirement.
+
+### Production decision
+Do not buy assets or start a paid subscription. Continue with free assets whose licences permit the intended use. The Maggadog and KingMajor Sketchfab listings are the next CC BY technical candidates; confirm exact download access and inspect the files before any production use. If a platform requires account-authorized download, pause rather than requesting credentials in chat or bypassing its access controls.
