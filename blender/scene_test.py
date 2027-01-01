@@ -4,7 +4,7 @@ Stylised procedural 3D children Akin and Sango, a Yoruba-inspired village
 blockout, a tracking camera, and a short running cycle. This is a visual
 prototype, not a final culturally reviewed character or finished episode.
 """
-import bpy, math, os, sys
+import bpy, math, os, sys, urllib.request
 from mathutils import Vector
 
 def arg_output():
@@ -157,24 +157,63 @@ def make_child(name,x,skin,cloth,hairmat,beadmat,variant=0):
 cube("Wide village earth ground",(0,2,-.22),(24,34,.4),earth)
 # Soft path strip
 cube("Packed-earth path",(0,-.1,-.005),(5.0,22,.035),clay_light)
-# Distant walls/huts with visibly pitched thatch roofs
-for x,y,w in [(-4.8,2,3.0),(4.9,4,3.2),(-5.5,9,3.4),(5.6,11,3.2)]:
-    cube("Rounded clay compound",(x,y,1.15),(w,3.1,2.3),clay,.10)
-    # roof ridge and two sloping roof panels
-    for sign in (-1,1):
-        roof=cube("Layered palm-thatch roof",(x+sign*w*.24,y,2.42),(w*.62,3.55,.22),thatch,.07)
-        roof.rotation_euler[1]=sign*math.radians(28)
-    cube("Dark doorway",(x,y-1.57,.72),(.72,.035,1.42),wood,.04)
-    # decorative timber lintel
-    cube("Door lintel",(x,y-1.62,1.48),(1.0,.10,.12),gold,.025)
+# Free external CC0 environment assets are downloaded into Modal's temporary cache.
+# Sources and exact licence details are recorded in assets/ASSET_MANIFEST.md.
+ASSET_DIR="/tmp/african_legends_assets"
+os.makedirs(ASSET_DIR,exist_ok=True)
 
-# Trees with trunks, branching limbs and clustered canopies
-for x,y in [(-8,1),(8,4),(-8,10),(8,12)]:
-    cylinder_between("Tree trunk",(x,y,0),(x+.15,y,3.2),.24,wood)
-    for dx,dz in [(-.9,2.8),(.85,3.0),(.1,3.8)]:
-        cylinder_between("Tree branch",(x+.1,y,2.2),(x+dx,y,dz),.11,wood)
-    for dx,dy,dz,sz in [(0,0,3.8,1.15),(-.8,.1,3.4,.85),(.8,0,3.5,.9),(0,.35,4.35,.8)]:
-        sphere("Layered leafy canopy",(x+dx,y+dy,dz),(sz,sz*.85,sz*.8),leaf if dz<4 else leaf2,16)
+def fetch_asset(filename,url,min_bytes=50000):
+    path=os.path.join(ASSET_DIR,filename)
+    if not os.path.exists(path) or os.path.getsize(path)<min_bytes:
+        request=urllib.request.Request(url,headers={"User-Agent":"AfricanLegendsStudio/1.0"})
+        with urllib.request.urlopen(request,timeout=90) as response, open(path,"wb") as target:
+            target.write(response.read())
+    if os.path.getsize(path)<min_bytes:
+        raise RuntimeError("Asset download incomplete: "+filename)
+    print("ASSET_READY",filename,os.path.getsize(path))
+    return path
+
+def place_glb(filename,url,location,scale=1.0,rotation=0.0):
+    filepath=fetch_asset(filename,url)
+    before=set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=filepath)
+    imported=[obj for obj in bpy.data.objects if obj not in before]
+    if not imported:
+        raise RuntimeError("GLB imported no objects: "+filename)
+    # Parent imported meshes under one movable root while preserving world transforms.
+    root=bpy.data.objects.new("ASSET_ROOT_"+filename,None)
+    bpy.context.collection.objects.link(root)
+    min_z=min((obj.matrix_world @ Vector(corner)).z
+              for obj in imported if hasattr(obj,"bound_box")
+              for corner in obj.bound_box)
+    for obj in imported:
+        world_matrix=obj.matrix_world.copy()
+        obj.parent=root
+        obj.matrix_world=world_matrix
+    root.location=(location[0],location[1],-min_z)
+    root.scale=(scale,scale,scale)
+    root.rotation_euler[2]=rotation
+    return root
+
+# Actual downloadable village architecture: CC0 African Round Hut, used as background dressing.
+hut_url="https://mint.gg/free-3d-models/download/african-round-hut.glb"
+place_glb("african-round-hut.glb",hut_url,(-4.8,4.8),1.55,math.radians(-12))
+place_glb("african-round-hut.glb",hut_url,(4.8,7.2),1.35,math.radians(18))
+place_glb("african-round-hut.glb",hut_url,(-4.4,10.8),1.25,math.radians(8))
+
+# Real tropical fruit trees replace the placeholder sphere-canopy trees.
+mango_url="https://mint.gg/free-3d-models/download/mango-tree.glb"
+place_glb("mango-tree.glb",mango_url,(-3.7,7.6),2.1,math.radians(14))
+place_glb("mango-tree.glb",mango_url,(4.0,10.5),2.0,math.radians(-18))
+
+palm_url="https://mint.gg/free-3d-models/download/queen-palm-tree.glb"
+place_glb("queen-palm-tree.glb",palm_url,(6.4,2.8),2.2,math.radians(12))
+place_glb("queen-palm-tree.glb",palm_url,(-6.5,3.2),2.0,math.radians(-10))
+
+# Distant landscape silhouettes add depth beyond the compounds.
+for x,scale in [(-10,1.0),(-6,.8),(6,.9),(10,1.1)]:
+    hill=sphere("Distant forested hill",(x,15,2.3),(4.0,1.1,2.4),leaf,24)
+    hill.scale=(4.0*scale,1.1,2.4*scale)
 
 # Market stall on one side, with cloth canopy and baskets
 cube("Market counter",(-3.1,-1.2,.75),(2.0,.9,.18),wood,.06)
