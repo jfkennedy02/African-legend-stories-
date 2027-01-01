@@ -146,7 +146,7 @@ scene.render.engine="BLENDER_EEVEE_NEXT"
 scene.eevee.taa_render_samples=32
 scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
 scene.render.fps=24; scene.frame_start=1; scene.frame_end=97
-scene.view_settings.view_transform="Standard"; scene.view_settings.look="AgX - Medium High Contrast"
+scene.view_settings.view_transform="Standard"; scene.view_settings.look="Medium High Contrast"
 scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
 scene.render.filepath=output_path()
 os.makedirs(os.path.dirname(scene.render.filepath) or ".",exist_ok=True)
