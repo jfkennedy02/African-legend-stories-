@@ -5,8 +5,7 @@ app = modal.App("african-legends-studio")
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .apt_install("blender", "ffmpeg", "libegl1", "libgl1", "libgles2")
-    .pip_install("numpy")
+    .apt_install("blender", "ffmpeg", "libegl1", "libgl1", "libgles2", "python3-numpy")
     .add_local_file("blender/scene_test.py", remote_path="/root/scene_test.py")
 )
 
@@ -35,15 +34,12 @@ def render_smoke_test():
         [
             "blender",
             "--background",
-            "--python-expr",
-            "import sys; sys.path.insert(0, '/usr/local/lib/python3.11/site-packages'); import numpy; print('BLENDER_NUMPY_READY', numpy.__version__)",
             "--python",
             "/root/scene_test.py",
             "--",
             output,
         ],
         check=True,
-        env=blender_env,
     )
     if not os.path.isfile(output + ".done"):
         raise RuntimeError("Blender did not finish the scene render; completion marker is missing")
