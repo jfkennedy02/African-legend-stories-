@@ -1,124 +1,242 @@
-"""Small Blender background-mode smoke test.
+"""African Legends — first character-animation prototype.
 
-This deliberately creates a simple stylised environment blockout. It is not a
-final episode scene, character model, or culturally approved Yoruba set.
-Run with Blender in background mode and pass an output path as argv after '--'.
+Stylised procedural 3D children Akin and Sango, a Yoruba-inspired village
+blockout, a tracking camera, and a short running cycle. This is a visual
+prototype, not a final culturally reviewed character or finished episode.
 """
-import bpy
-import math
-import os
-import sys
+import bpy, math, os, sys
 from mathutils import Vector
 
-def output_path():
-    args = sys.argv
-    if "--" in args:
-        extra = args[args.index("--") + 1:]
-        if extra:
-            return os.path.abspath(extra[0])
-    return os.path.abspath("renders/african_legends_smoke_test.mp4")
+def arg_output():
+    a=sys.argv
+    if "--" in a and len(a)>a.index("--")+1:
+        return os.path.abspath(a[a.index("--")+1])
+    return os.path.abspath("renders/african_legends_character_prototype.mp4")
 
+# Clean scene
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
+for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.lights, bpy.data.armatures):
+    pass
 
-def material(name, color, roughness=0.8):
-    mat = bpy.data.materials.new(name)
-    mat.diffuse_color = (*color, 1.0)
-    mat.roughness = roughness
-    return mat
+def mat(name, color, rough=0.82):
+    m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.roughness=rough
+    return m
 
-earth = material("Warm earth", (0.30, 0.12, 0.055))
-wall = material("Clay walls", (0.55, 0.27, 0.12))
-roof = material("Thatched roof", (0.20, 0.075, 0.025))
-leaf = material("Deep green foliage", (0.08, 0.22, 0.08))
-gold = material("Warm sunlight", (0.95, 0.55, 0.20))
+earth=mat("Sun-warmed ochre earth",(0.34,.16,.075))
+clay=mat("Burnt clay plaster",(.55,.27,.13))
+clay_light=mat("Clay highlights",(.68,.37,.19))
+thatch=mat("Deep palm thatch",(.20,.085,.035))
+wood=mat("Dark carved wood",(.16,.065,.028))
+leaf=mat("Tropical deep green",(.07,.23,.09))
+leaf2=mat("Sunlit foliage",(.16,.34,.12))
+gold=mat("Warm brass and beads",(.88,.53,.12),.42)
+cream=mat("Warm cream cloth",(.91,.75,.49))
+red=mat("Ṣàngó red cloth",(.68,.045,.035))
+indigo=mat("Akin indigo cloth",(.10,.20,.34))
+dark=mat("Deep brown skin details",(.12,.045,.025))
+white=mat("Eye whites",(.97,.90,.75),.35)
+black=mat("Pupils",(.025,.012,.008),.25)
+skin1=mat("Akin rich brown skin",(.30,.105,.045))
+skin2=mat("Ṣàngó rich warm brown skin",(.37,.14,.06))
+hair=mat("Natural dark hair",(.035,.018,.012))
+sash=mat("Woven ochre sash",(.78,.38,.08))
 
-bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
-ground = bpy.context.object
-ground.name = "Environment ground"
-ground.data.materials.append(earth)
+def cube(name,loc,scale,material,bevel=0):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
+    o=bpy.context.object; o.name=name; o.dimensions=scale
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    o.data.materials.append(material)
+    if bevel:
+        mod=o.modifiers.new("Soft hand-shaped edges","BEVEL"); mod.width=bevel; mod.segments=3
+        o.modifiers.new("Weighted corner normals","WEIGHTED_NORMAL")
+    return o
 
-def cube(name, loc, scale, mat):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
-    obj = bpy.context.object
-    obj.name = name
-    obj.dimensions = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(mat)
-    return obj
+def sphere(name,loc,scale,material,segments=20):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segments,ring_count=12,radius=1,location=loc)
+    o=bpy.context.object; o.name=name; o.scale=scale; o.data.materials.append(material
+    ); bpy.ops.object.shade_smooth(); return o
 
-# Simple village blockout: house masses and pitched roof silhouettes.
-for x, y in [(-4, 4), (4, 6), (-5, -3), (5, -4)]:
-    cube("House clay wall blockout", (x, y, 1.25), (3.0, 2.6, 2.5), wall)
-    roof_obj = cube("Roof mass blockout", (x, y, 2.85), (3.5, 3.0, 0.45), roof)
-    roof_obj.rotation_euler[1] = math.radians(8)
+def cylinder_between(name,a,b,r,material,vertices=16):
+    mid=(Vector(a)+Vector(b))/2; direction=Vector(b)-Vector(a)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices,radius=r,depth=direction.length,location=mid)
+    o=bpy.context.object; o.name=name; o.rotation_mode="QUATERNION"
+    o.rotation_quaternion=direction.to_track_quat("Z","Y"); o.data.materials.append(material)
+    bevel=o.modifiers.new("Rounded edges","BEVEL"); bevel.width=min(r*.22,.045); bevel.segments=2
+    o.modifiers.new("Weighted normals","WEIGHTED_NORMAL")
+    return o
 
-# Trees as trunk plus stylised canopy clusters.
-for x, y in [(-8, 0), (8, 1)]:
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.28, depth=3.2, location=(x, y, 1.6))
-    trunk = bpy.context.object
-    trunk.name = "Tree trunk blockout"
-    trunk.data.materials.append(roof)
-    for dx, dy, dz, radius in [(0, 0, 3.4, 1.5), (0.8, 0, 3.2, 1.1), (-0.8, 0.1, 3.1, 1.0)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=radius,
-                                             location=(x+dx, y+dy, dz))
-        canopy = bpy.context.object
-        canopy.name = "Tree canopy blockout"
-        canopy.data.materials.append(leaf)
+def preserve_bone_parent(obj, rig, bone):
+    world=obj.matrix_world.copy()
+    obj.parent=rig; obj.parent_type="BONE"; obj.parent_bone=bone
+    obj.matrix_world=world
 
-# Market table and simple produce placeholders.
-cube("Market table", (0, 1.5, 0.8), (3.0, 1.0, 0.18), roof)
-for i in range(5):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.22,
-                                         location=(-1.0 + i*0.48, 1.5, 1.05))
-    bpy.context.object.name = "Fruit placeholder"
-    bpy.context.object.data.materials.append(gold)
+def make_child(name,x,skin,cloth,hairmat,beadmat,variant=0):
+    # Rig is built in local character space; armature object carries the run path.
+    arm=bpy.data.armatures.new(name+" articulated skeleton")
+    rig=bpy.data.objects.new(name+" rig",arm); bpy.context.collection.objects.link(rig)
+    rig.location=(x,4.2,0)
+    bpy.context.view_layer.objects.active=rig; rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones={}
+    def bone(n,h,t,parent=None):
+        b=arm.edit_bones.new(n); b.head=h; b.tail=t
+        if parent: b.parent=arm.edit_bones[parent]
+        bones[n]=b
+    bone("root",(0,0,.9),(0,0,1.15))
+    bone("spine",(0,0,1.0),(0,0,1.55),"root")
+    bone("head",(0,0,1.48),(0,0,1.95),"spine")
+    for side,s in (("L",-1),("R",1)):
+        bone("arm_"+side,(s*.23,0,1.42),(s*.48,0,1.12),"spine")
+        bone("forearm_"+side,(s*.48,0,1.12),(s*.55,0,.92),"arm_"+side)
+        bone("leg_"+side,(s*.12,0,.91),(s*.14,0,.48),"root")
+        bone("shin_"+side,(s*.14,0,.48),(s*.14,-.02,.10),"leg_"+side)
+    bpy.ops.object.mode_set(mode="OBJECT"); rig.select_set(False)
 
-# Camera animation: smooth forward tracking through the settlement.
-bpy.ops.object.camera_add(location=(0, -13, 5.0))
-camera = bpy.context.object
-camera.name = "Tracking camera"
-bpy.context.scene.camera = camera
-camera.data.lens = 32
-for frame, y in [(1, -13), (72, -5)]:
-    camera.location.y = y
-    camera.rotation_euler = (math.radians(76), 0, 0)
-    camera.keyframe_insert(data_path="location", frame=frame)
-    camera.keyframe_insert(data_path="rotation_euler", frame=frame)
+    def attach(o,b): preserve_bone_parent(o,rig,b); return o
+    attach(sphere(name+" tunic",(x,4.2,1.20),(.34,.23,.43),cloth),"spine")
+    attach(sphere(name+" neck",(x,4.2,1.55),(.14,.14,.16),skin),"head")
+    attach(sphere(name+" expressive head",(x,4.2,1.78),(.34,.30,.36),skin,24),"head")
+    # Ears
+    for s in (-1,1):
+        attach(sphere(name+" ear",(x+s*.32,4.18,1.78),(.09,.10,.13),skin),"head")
+    # Hair cap and individual curl bumps
+    attach(sphere(name+" hair cap",(x,4.2,2.00),(.35,.30,.20),hairmat),"head")
+    for i in range(7):
+        xx=x+(i-3)*.085
+        attach(sphere(name+" hair curl",(xx,4.0,2.08+(.025 if i%2 else 0)),(.075,.085,.09),hairmat,12),"head")
+    # Eyes look toward camera (-Y)
+    for s in (-1,1):
+        attach(sphere(name+" eye white",(x+s*.125,3.925,1.82),(.085,.045,.065),white,16),"head")
+        attach(sphere(name+" pupil",(x+s*.125,3.882,1.815),(.034,.022,.042),black,12),"head")
+        attach(sphere(name+" eyebrow",(x+s*.125,3.91,1.91),(.09,.035,.025),hairmat,12),"head")
+    attach(sphere(name+" nose",(x,3.88,1.74),(.065,.075,.09),skin),"head")
+    # Smile curve
+    cu=bpy.data.curves.new(name+" smile curve","CURVE"); cu.dimensions="3D"; cu.bevel_depth=.012; cu.bevel_resolution=2
+    sp=cu.splines.new("BEZIER"); sp.bezier_points.add(2)
+    for p,co in zip(sp.bezier_points,[(-.09,3.91,1.66),(0,3.895,1.635),(.09,3.91,1.66)]):
+        p.co=co; p.handle_left_type="AUTO"; p.handle_right_type="AUTO"
+    smile=bpy.data.objects.new(name+" smile",cu); bpy.context.collection.objects.link(smile); cu.materials.append(dark); attach(smile,"head")
+    # Sash and necklace
+    attach(cube(name+" woven sash",(x,3.98,1.24),(.55,.045,.09),sash,.025),"spine")
+    for i in range(5):
+        attach(sphere(name+" necklace bead",(x+(i-2)*.075,3.965,1.48),(.035,.035,.04),beadmat,12),"spine")
+    # Limbs as tapered joint-to-joint segments, parented to animated bones.
+    for side,s in (("L",-1),("R",1)):
+        upper=cylinder_between(name+" upper arm",(x+s*.25,4.2,1.40),(x+s*.48,4.2,1.14),.105,skin)
+        lower=cylinder_between(name+" forearm",(x+s*.48,4.2,1.14),(x+s*.55,4.18,.94),.085,skin)
+        hand=sphere(name+" hand",(x+s*.56,4.16,.91),(.105,.09,.11),skin)
+        attach(upper,"arm_"+side); attach(lower,"forearm_"+side); attach(hand,"forearm_"+side)
+        thigh=cylinder_between(name+" thigh",(x+s*.13,4.2,.91),(x+s*.14,4.2,.49),.13,skin)
+        shin=cylinder_between(name+" shin",(x+s*.14,4.2,.49),(x+s*.14,4.16,.12),.095,skin)
+        foot=sphere(name+" foot",(x+s*.14,4.02,.10),(.14,.24,.09),dark)
+        attach(thigh,"leg_"+side); attach(shin,"shin_"+side); attach(foot,"shin_"+side)
+    # Pose run cycle: alternating arms and legs; body bounce.
+    rig.rotation_mode="XYZ"
+    for frame in (1,13,25,37,49,61,73,85,97):
+        phase=(frame-1)/12*math.pi
+        for side,s in (("L",-1),("R",1)):
+            # X-axis rotation swings limbs in the forward/back plane.
+            for bn,angle in [
+                ("arm_"+side, .72*math.sin(phase+(0 if side=="L" else math.pi))),
+                ("forearm_"+side, -.25-.18*math.sin(phase+(0 if side=="L" else math.pi))),
+                ("leg_"+side, .78*math.sin(phase+(math.pi if side=="L" else 0))),
+                ("shin_"+side, .30+.48*max(0,math.sin(phase+(math.pi if side=="L" else 0)))
+            ]:
+                pb=rig.pose.bones[bn]; pb.rotation_mode="XYZ"; pb.rotation_euler[0]=angle
+                pb.keyframe_insert(data_path="rotation_euler",frame=frame)
+        rig.location.y=4.2-(frame-1)*.055
+        rig.location.z=.035*(1+math.sin(phase*2))
+        rig.keyframe_insert(data_path="location",frame=frame)
+    if rig.animation_data and rig.animation_data.action:
+        for fc in rig.animation_data.action.fcurves:
+            for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+    return rig
 
-# Lighting.
-bpy.ops.object.light_add(type="AREA", location=(0, -4, 12))
-key = bpy.context.object
-key.name = "Large soft key"
-key.data.energy = 1800
-key.data.shape = "DISK"
-key.data.size = 10
-key.rotation_euler = (math.radians(20), 0, math.radians(15))
+# Ground and village path
+cube("Wide village earth ground",(0,2,-.22),(24,34,.4),earth)
+# Soft path strip
+cube("Packed-earth path",(0,-.1,-.005),(5.0,22,.035),clay_light)
+# Distant walls/huts with visibly pitched thatch roofs
+for x,y,w in [(-4.8,2,3.0),(4.9,4,3.2),(-5.5,9,3.4),(5.6,11,3.2)]:
+    cube("Rounded clay compound",(x,y,1.15),(w,3.1,2.3),clay,.10)
+    # roof ridge and two sloping roof panels
+    for sign in (-1,1):
+        roof=cube("Layered palm-thatch roof",(x+sign*w*.24,y,2.42),(w*.62,3.55,.22),thatch,.07)
+        roof.rotation_euler[1]=sign*math.radians(28)
+    cube("Dark doorway",(x,y-1.57,.72),(.72,.035,1.42),wood,.04)
+    # decorative timber lintel
+    cube("Door lintel",(x,y-1.62,1.48),(1.0,.10,.12),gold,.025)
 
-scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.render.resolution_x = 540
-scene.render.resolution_y = 960
-scene.render.resolution_percentage = 100
-scene.render.fps = 24
-scene.frame_start = 1
-scene.frame_end = 72
-scene.world.color = (0.08, 0.08, 0.08)
-scene.render.image_settings.file_format = "FFMPEG"
-scene.render.ffmpeg.format = "MPEG4"
-scene.render.ffmpeg.codec = "H264"
-scene.render.filepath = output_path()
-scene.view_settings.view_transform = "Standard"
-scene.view_settings.look = "Medium High Contrast"
-scene.camera.data.dof.use_dof = False
+# Trees with trunks, branching limbs and clustered canopies
+for x,y in [(-8,1),(8,4),(-8,10),(8,12)]:
+    cylinder_between("Tree trunk",(x,y,0),(x+.15,y,3.2),.24,wood)
+    for dx,dz in [(-.9,2.8),(.85,3.0),(.1,3.8)]:
+        cylinder_between("Tree branch",(x+.1,y,2.2),(x+dx,y,dz),.11,wood)
+    for dx,dy,dz,sz in [(0,0,3.8,1.15),(-.8,.1,3.4,.85),(.8,0,3.5,.9),(0,.35,4.35,.8)]:
+        sphere("Layered leafy canopy",(x+dx,y+dy,dz),(sz,sz*.85,sz*.8),leaf if dz<4 else leaf2,16)
 
-# Use linear interpolation for a predictable smoke-test camera move.
-for obj in bpy.data.objects:
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation = "BEZIER"
+# Market stall on one side, with cloth canopy and baskets
+cube("Market counter",(-3.1,-1.2,.75),(2.0,.9,.18),wood,.06)
+for xx in (-3.85,-2.35):
+    for yy in (-1.5,-.9):
+        cylinder_between("Stall leg",(xx,yy,.05),(xx,yy,.72),.055,wood)
+cube("Market canopy",(-3.1,-1.2,2.65),(2.7,1.7,.12),red,.04)
+for i in range(6):
+    sphere("Market fruit",(-3.85+i*.28,-1.2,.94),(.13,.13,.12),gold,12)
+# Pottery, baskets and scattered stones
+for x,y in [(2.7,1.0),(3.2,1.3),(-2.8,3.5)]:
+    sphere("Clay water pot",(x,y,.35),(.28,.28,.38),clay_light)
+    cylinder_between("Pot neck",(x,y,.55),(x,y,.68),.13,clay)
 
-os.makedirs(os.path.dirname(scene.render.filepath) or ".", exist_ok=True)
-print("Configured African Legends smoke-test scene:", scene.render.filepath)
+# Background villagers: simple silhouettes, intentionally secondary and not hero assets.
+for x,y in [(-2.8,6.0),(3.1,7.5),(-4.2,10.0),(4.1,11.0)]:
+    skin=skin1
+    sphere("Background villager head",(x,y,1.55),(.18,.17,.20),skin,14)
+    sphere("Background villager tunic",(x,y,1.05),(.25,.20,.42),indigo if x<0 else red,14)
+
+# Two hero children
+akin=make_child("AKIN",-.72,skin1,indigo,hair,gold,0)
+sango=make_child("SANGO",.72,skin2,red,hair,gold,1)
+
+# Camera, focus and warm cinematic light
+bpy.ops.object.camera_add(location=(0,-10.8,4.0))
+cam=bpy.context.object; cam.name="Continuous tracking camera"
+scene=bpy.context.scene; scene.camera=cam; cam.data.lens=42
+target=Vector((0,1.2,1.25))
+cam.rotation_euler=(target-Vector(cam.location)).to_track_quat("-Z","Y").to_euler()
+cam.location.y=-10.8
+cam.keyframe_insert(data_path="location",frame=1)
+cam.location.y=-7.8
+cam.keyframe_insert(data_path="location",frame=97)
+for fc in cam.animation_data.action.fcurves:
+    for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+
+bpy.ops.object.light_add(type="AREA",location=(-4,-3,9))
+key=bpy.context.object; key.name="Late-afternoon golden key"; key.data.energy=1900; key.data.shape="DISK"; key.data.size=8
+key.rotation_euler=(math.radians(24),0,math.radians(-22))
+bpy.ops.object.light_add(type="AREA",location=(5,4,6))
+fill=bpy.context.object; fill.name="Warm sky fill"; fill.data.energy=850; fill.data.color=(1.0,.55,.30); fill.data.size=7
+fill.rotation_euler=(math.radians(18),0,math.radians(155))
+bpy.ops.object.light_add(type="AREA",location=(0,8,7))
+rim=bpy.context.object; rim.name="Soft rim light"; rim.data.energy=1100; rim.data.color=(1.0,.48,.20); rim.data.size=6
+rim.rotation_euler=(math.radians(25),0,math.radians(180))
+
+world=bpy.data.worlds.new("Warm evening sky") if not bpy.data.worlds else bpy.data.worlds[0]
+scene.world=world; world.use_nodes=True
+world.node_tree.nodes["Background"].inputs[0].default_value=(.20,.12,.07,1)
+world.node_tree.nodes["Background"].inputs[1].default_value=.35
+
+scene.render.engine="BLENDER_EEVEE_NEXT"
+scene.eevee.taa_render_samples=24
+scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
+scene.render.fps=24; scene.frame_start=1; scene.frame_end=97
+scene.view_settings.view_transform="Standard"; scene.view_settings.look="AgX - Medium High Contrast"
+scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.ffmpeg.codec="H264"
+scene.render.filepath=arg_output()
+scene.camera.data.dof.use_dof=True; scene.camera.data.dof.focus_object=akin
+scene.camera.data.dof.aperture_fstop=8
+scene.render.filepath=arg_output()
+os.makedirs(os.path.dirname(scene.render.filepath) or ".",exist_ok=True)
+print("Rendering African Legends character prototype to",scene.render.filepath)
 bpy.ops.render.render(animation=True)
