@@ -178,3 +178,22 @@ The strongest free visual/rig leads remain Tebogo (Blendkit free plan), Maggadog
 - No new character archive was downloaded in this review.
 - No new character has passed Blender file inspection or the animation acceptance gate.
 - The next legitimate route for the Canino3d candidate is an account-authorised download from its official Sketchfab page. Do not bypass the platform's access controls or share account passwords/tokens in chat.
+
+
+## 2027-01-01 — Animated child character acquired and verified
+
+### Mint Black Boy Character — animated GLB
+- Official asset page: https://mint.gg/free-3d-models/black-boy-character
+- Separate animated download endpoint: https://mint.gg/api/moving-packs/free/black-boy-character
+- Licence: CC0 1.0 Universal; commercial use and modifications permitted; no attribution required.
+- The static GLB on the same page is unrigged. The separate free animated GLB is different and includes a 17-bone skeleton and 16 embedded motion clips.
+- Public download was retrieved successfully by GitHub Actions run 53198962742. The 1,869,520-byte GLB was extracted from artifact 18424143889 and independently inspected.
+- File inspection confirms: 1 skinned mesh, 1 skin, 17 joints, 16 animation clips. Clip names include walk, idle-subtle, jog, sprint, jump-2, greeting, and others.
+- Verified clip channels: 18 channels per clip.
+- Decision: approved as a **temporary child-character motion-test asset**. It is not yet the final Akin design because its everyday modern clothing and visual style need adaptation through existing permitted assets. Do not present it as the final Yoruba-period character.
+- Source and licence: https://mint.gg/free-3d-models/black-boy-character
+
+### Episode 01 motion-test run
+- Added `blender/episode01_motion_test.py`, `modal_episode01_test.py`, and `.github/workflows/episode01-animation-test.yml`.
+- The test imports the actual GLB twice and uses its embedded jog/idle/greeting animation clips on the existing rig. Root movement is separately keyed to stage an approach and stop.
+- GitHub Actions run 53199109502 started a Modal CPU render. Final MP4 and visual QA are pending; this is not yet an accepted render.
