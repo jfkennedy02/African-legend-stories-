@@ -92,3 +92,29 @@ No new custom character, prop, tree, building or environment modelling is author
 - Tebogo's public asset page identifies it as a free, rigged stylised African male character, Blender 3.6+, 32,402 polygons, 2.3 MiB, Royalty Free.
 - A direct metadata request to Blendkit's API from a GitHub-hosted cloud runner returned HTTP 403. No character file was downloaded, and the character has not been integrated or tested.
 - The repository now contains a diagnostic probe. The next viable route is the official Blendkit add-on in an authorized Blender session or an approved browser session; do not pass passwords or API tokens through chat.
+
+
+## Free African character rig probe — 2027-01-01
+
+Three CC0 GLB downloads from Mint were tested by reading their glTF structure (not merely trusting the listing):
+- African King in Royal Robes: HTTP 200, 2,505,560 bytes, 1 mesh node, **0 skins, 0 animations**.
+- African Man in Traditional Dress: HTTP 200, 1,477,484 bytes, 1 mesh node, **0 skins, 0 animations**.
+- Zulu Warrior Character: HTTP 200, 1,711,428 bytes, 1 mesh node, **0 skins, 0 animations**.
+
+All three are confirmed static mesh files and are rejected as hero characters in their current form. Their CC0 status does not make them animated. Do not import them into the hero scene as if they were rigged.
+
+## Additional rigged candidates discovered — pending download and file inspection
+
+| Candidate | Creator/source | Source | Published evidence | Licence / restrictions | Decision |
+|---|---|---|---|---|---|
+| Introspective (African man with dreadlocks) | hilindelani via CGTrader | https://www.cgtrader.com/free-3d-models/character/man/introspective | Free 24.6 MB native BLEND; page lists Rigged, textures and materials; FBX 15.4 MB and GLTF 39.2 MB exchange formats; 94,774 polygons. | Royalty Free License marked “no AI”; inspect complete licence terms before any use in AI-assisted production or commercial release. | Strong next download candidate because native Blender file is offered and rigged status is explicit. Must inspect face, proportions, skeleton and license. |
+| Stylized African Male | Shockwave7 via Sketchfab | https://sketchfab.com/3d-models/stylized-african-male-dd7ae3a7ea124952a513d85b94be30a8 | Stylised low-poly African male; listing says free use; tags include rigged. | Free Standard; marked NoAI. Confirm exact allowed use and whether it actually includes a usable rig before adoption. | Visual style may fit; not yet proven rigged at file level. |
+| Cartoon Black Boy Character (rigged) | Canino3d via Sketchfab | https://sketchfab.com/3d-models/free-stylized-cartoon-game-boy-character-rigged-92b4b22d14194be191c0df00f6e62b3d | Cartoon character; listing states skeleton and 100+ facial blendshapes; FBX/MA/OBJ formats. | CC BY; attribution required. Confirm commercial terms and download availability. | Potential young Akin/child-version candidate; not an adult Ṣàngó substitute. |
+| Black African male with facial/body animation | Maggadog via Sketchfab | https://sketchfab.com/3d-models/a-rigged-animated-black-african-male-character-6507aba4e704464086e3ff528e3635e2 | 47.9k triangles; listing says facial and body animation. | CC BY; attribution required. | Candidate for adult role if visual style and animation quality fit. |
+| Black Guy (Mixamo rigged) | Veterock via Sketchfab | https://sketchfab.com/3d-models/black-guy-c8e265cee2144247b2e0cc05e29f76c2 | Mid-poly; listing says rigged in Mixamo. | CC BY; attribution required. | Backup rig test only; contemporary styling may not suit the period. |
+
+### Next character workflow
+1. Prioritise the CGTrader Introspective native BLEND and the Maggadog/Canino3d Sketchfab downloads for actual file access.
+2. Inspect armature hierarchy, skin weights, materials, facial controls and included animation actions in Blender headless.
+3. Run a short test animation with walk, run, turn, arm gesture and facial expression; inspect rendered frames for deformation and foot contact.
+4. Only after passing these checks, dress/prop and stage the character using existing licensed assets. No custom modelling.
