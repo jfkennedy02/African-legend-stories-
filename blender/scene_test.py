@@ -180,35 +180,44 @@ def place_glb(filename,url,location,scale=1.0,rotation=0.0):
     imported=[obj for obj in bpy.data.objects if obj not in before]
     if not imported:
         raise RuntimeError("GLB imported no objects: "+filename)
-    # Parent imported meshes under one movable root while preserving world transforms.
-    root=bpy.data.objects.new("ASSET_ROOT_"+filename,None)
-    bpy.context.collection.objects.link(root)
-    min_z=min((obj.matrix_world @ Vector(corner)).z
-              for obj in imported if hasattr(obj,"bound_box")
-              for corner in obj.bound_box)
+    # These selected Mint assets each contain one mesh object; keep transforms simple
+    # and predictable instead of introducing a parent-root offset.
     for obj in imported:
-        world_matrix=obj.matrix_world.copy()
-        obj.parent=root
-        obj.matrix_world=world_matrix
-    root.location=(location[0],location[1],-min_z)
-    root.scale=(scale,scale,scale)
-    root.rotation_euler[2]=rotation
-    return root
+        obj.location=(location[0],location[1],0)
+        obj.scale=(scale,scale,scale)
+        obj.rotation_euler[2]=rotation
+    bpy.context.view_layer.update()
+    lowest=min((obj.matrix_world @ Vector(corner)).z
+               for obj in imported if hasattr(obj,"bound_box")
+               for corner in obj.bound_box)
+    for obj in imported:
+        obj.location.z -= lowest
+    print("PLACED_ASSET",filename,"at",location,"scale",scale)
+    return imported
 
-# Actual downloadable village architecture: CC0 African Round Hut, used as background dressing.
+# Actual downloadable village architecture. These are generic background
+# set-dressing assets, not claims of exact historic Yoruba architecture.
 hut_url="https://mint.gg/free-3d-models/download/african-round-hut.glb"
 place_glb("african-round-hut.glb",hut_url,(-4.8,4.8),1.55,math.radians(-12))
 place_glb("african-round-hut.glb",hut_url,(4.8,7.2),1.35,math.radians(18))
 place_glb("african-round-hut.glb",hut_url,(-4.4,10.8),1.25,math.radians(8))
 
-# Real tropical fruit trees replace the placeholder sphere-canopy trees.
-mango_url="https://mint.gg/free-3d-models/download/mango-tree.glb"
-place_glb("mango-tree.glb",mango_url,(-3.7,7.6),2.1,math.radians(14))
-place_glb("mango-tree.glb",mango_url,(4.0,10.5),2.0,math.radians(-18))
+# Stylised CC0 trees to better match the Storybook 3D art direction.
+acacia_url="https://mint.gg/free-3d-models/download/low-poly-savanna-acacia-tree.glb"
+for loc,sc,rot in [
+    ((-7.0,2.5),2.7,-.2),((7.0,4.8),2.5,.3),
+    ((-6.8,9.5),2.8,.1),((7.2,11.5),2.6,-.25),
+    ((-2.9,12.0),2.2,.4),((3.2,13.0),2.3,-.3)
+]:
+    place_glb("low-poly-savanna-acacia-tree.glb",acacia_url,loc,sc,rot)
 
-palm_url="https://mint.gg/free-3d-models/download/queen-palm-tree.glb"
-place_glb("queen-palm-tree.glb",palm_url,(6.4,2.8),2.2,math.radians(12))
-place_glb("queen-palm-tree.glb",palm_url,(-6.5,3.2),2.0,math.radians(-10))
+palm_url="https://mint.gg/free-3d-models/download/low-poly-tall-palm-tree.glb"
+place_glb("low-poly-tall-palm-tree.glb",palm_url,(-8.0,6.5),2.7,math.radians(12))
+place_glb("low-poly-tall-palm-tree.glb",palm_url,(8.0,8.8),2.8,math.radians(-15))
+
+cartoon_tree_url="https://mint.gg/free-3d-models/download/cartoon-stylized-tree.glb"
+place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(-3.9,8.0),1.35,math.radians(10))
+place_glb("cartoon-stylized-tree.glb",cartoon_tree_url,(4.2,10.5),1.4,math.radians(-8))
 
 # Distant landscape silhouettes add depth beyond the compounds.
 for x,scale in [(-10,1.0),(-6,.8),(6,.9),(10,1.1)]:
