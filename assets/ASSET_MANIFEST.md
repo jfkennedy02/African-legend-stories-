@@ -51,3 +51,38 @@ These assets have been reviewed for download format and licence. They are set-dr
 - The new render script imports the Quaternius rigged character GLB and animates its existing armature; it does not create character meshes or skeletons.
 - The environment and market props are imported from CC0 GLB sources. The ground plane is only a simple render surface.
 - This commit is not yet a verified render. The next Modal run must confirm all downloads, imports, armature animation, composition and video output before it is considered successful.
+
+
+## Visual QA — 2027-01-01: current hero asset rejected
+
+The 4.04-second MP4 from GitHub Actions run 53187878446 was downloaded and frame-inspected. The hero and background humanoids render in a rigid arms-out/T-pose. They do not show usable walking, acting, or interaction. The render also has a flat blue-grey world background with no visible sky/HDRI. **Do not use this current Quaternius GLB mirror as Akin/Ṣàngó or background villagers.** Keep the downloaded huts, trees and pottery as provisional set-dressing only; review their quality and cultural fit before final use.
+
+## Better character candidates — pending file-level verification
+
+| Candidate | Creator/source | Source | Evidence and licence | Status |
+|---|---|---|---|---|
+| Tebogo | Introspective Mnisi via Blendkit | https://www.blendkit.com/asset-gallery-detail/e72a7d03-7e0f-45cc-81a1-2376255e7166/ | Free Plan asset; stylised African male character described as rigged; Blender 3.6+; 32,402 polygons; 2.3 MiB; Royalty Free. Blendkit says Royalty Free permits commercial use and derivative works but not resale of the model as a model/asset pack. | First-choice hero candidate; must download original .blend and inspect rig controls, skin weights, facial rig and included actions before adoption. |
+| A rigged, animated Black African male character | Maggadog via Sketchfab | https://sketchfab.com/3d-models/a-rigged-animated-black-african-male-character-6507aba4e704464086e3ff528e3635e2 | 47.9k triangles; facial/body singing animation; CC BY attribution required. | Secondary candidate; inspect actual downloadable archive and action quality before adoption. |
+| African Dandy - Rigged | Tony Flanagan via Fab | https://www.fab.com/listings/f0667eea-a1e9-4825-9e31-683fd1957c0f | Free listing; Blender/GLB/glTF/USDZ; tags include animated, walk cycle, walk and rigged; listing licence terms need to be opened and verified before use. | Possible supporting/background character; visual/cultural fit and licence need verification. |
+| Introspective | Daydreams Creative Studios via Fab | https://www.fab.com/listings/e2b82cf9-5b25-4d4d-9ada-6fac14f1840a | Free listing; stylised Black male with dreadlocks, rigged; Blender format; licence terms need verification. | Candidate; inspect before adoption. |
+
+## Animation source
+Adobe Mixamo is free with an Adobe ID. Adobe's FAQ explicitly permits its characters and animations in films and other personal/commercial/non-profit projects. It provides humanoid auto-rigging and a library of motion-captured animations. Use only after a compatible character is obtained and rigged; do not replace actual animation with arbitrary bone-angle oscillation. Source: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+
+## Sky and lighting
+| Asset | Creator/source | Source | Licence | Status |
+|---|---|---|---|---|
+| Kloofendal 48d Partly Cloudy (Pure Sky) HDRI | Greg Zaal; sky edit Jarod Guest via Poly Haven | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | Preferred visible sky and natural outdoor lighting candidate; use appropriate resolution for CPU rendering. |
+| Resting Place HDRI | Sergej Majboroda via Poly Haven | https://polyhaven.com/a/resting_place | CC0 | Alternative environmental lighting reference; may include scenery that should not appear as the actual Yoruba village. |
+
+## New acceptance gate for characters
+Do not accept an imported character merely because it loads. Before hero use, inspect the original file and confirm:
+1. A real humanoid armature with named, connected spine, neck, head, clavicle, upper/lower arms, hands/fingers, pelvis, thighs, calves and feet.
+2. Correct skin weights and deformation at shoulders, elbows, hips and knees.
+3. Neutral A-pose/T-pose is only the starting pose; actual idle, walk, run, turn, gesture and interaction actions must be test-played.
+4. Feet make ground contact; no sliding, hovering or knee collapse.
+5. Facial rig or facial blend shapes are available if required for close dialogue.
+6. Character design is visually suitable for the stylised African Legends series and can be adapted with existing external clothing/props without modelling new geometry.
+7. Exact source, creator, licence and attribution are recorded.
+
+No new custom character, prop, tree, building or environment modelling is authorised. Use existing downloadable assets only. Minor material/transform/rig retargeting and scene assembly are allowed.
