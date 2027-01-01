@@ -30,6 +30,10 @@ Start with a low-cost CPU pipeline smoke test. Benchmark GPU rendering only afte
 - `assets/ASSET_MANIFEST.md`: asset sources, licence evidence, and adaptation notes.
 - `modal_app.py`: optional cloud-rendering entry point.
 
+## Agent skills
+
+Curated project-local production skills are installed in `.agents/skills/`. See `.agents/skills/README.md` for the catalogue and licence notes. `AGENTS.md` defines the project-specific rules and the order in which compatible coding agents should use them. These are workflow instructions and helper scripts; they do not automatically install Blender, npm packages, Modal services, or third-party software.
+
 ## Current status
 
-The initial repository scaffold is being established. The first scene test is a technical blockout, not a final character animation or culturally approved environment.
+Episode 01 screenplay and shot breakdown are approved and committed. A public CC0 animated child-character GLB has been downloaded and structurally verified (one skinned mesh, 17 joints, 16 animation clips). A Modal character-motion test was added; the first render job is still being evaluated. The character is only a temporary motion-test asset, not the final Yoruba-period Akin or Ṣàngó design. The previous mannequin-based smoke-test render remains rejected.
