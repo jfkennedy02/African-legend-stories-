@@ -26,12 +26,17 @@ def render_smoke_test():
 
     output = "/renders/african_legends_smoke_test.mp4"
     os.makedirs("/renders", exist_ok=True)
+    # Remove any marker from a previous render so stale output can never pass.
+    for stale in (output, output + ".done"):
+        if os.path.exists(stale):
+            os.remove(stale)
     blender_env = dict(os.environ)
-    blender_env["PYTHONPATH"] = "/usr/local/lib/python3.11/site-packages:" + blender_env.get("PYTHONPATH", "")
     subprocess.run(
         [
             "blender",
             "--background",
+            "--python-expr",
+            "import sys; sys.path.insert(0, '/usr/local/lib/python3.11/site-packages'); import numpy; print('BLENDER_NUMPY_READY', numpy.__version__)",
             "--python",
             "/root/scene_test.py",
             "--",
