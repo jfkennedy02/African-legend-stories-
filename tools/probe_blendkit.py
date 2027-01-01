@@ -11,6 +11,9 @@ params = {
 }
 r = requests.get(URL, params=params, timeout=30, headers={"User-Agent": "AfricanLegendsAssetProbe/1.0"})
 print("HTTP_STATUS", r.status_code)
+if r.status_code in (401, 403):
+    print("ACCESS_BLOCKED: Blendkit's API denied this cloud runner. No asset was downloaded. Use the official Blendkit add-on in an authorized Blender session or an approved browser login; do not share passwords or API tokens in chat.")
+    raise SystemExit(0)
 r.raise_for_status()
 data = r.json()
 results = data.get("results", [])
