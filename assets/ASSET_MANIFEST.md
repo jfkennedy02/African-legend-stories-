@@ -197,3 +197,16 @@ The strongest free visual/rig leads remain Tebogo (Blendkit free plan), Maggadog
 - Added `blender/episode01_motion_test.py`, `modal_episode01_test.py`, and `.github/workflows/episode01-animation-test.yml`.
 - The test imports the actual GLB twice and uses its embedded jog/idle/greeting animation clips on the existing rig. Root movement is separately keyed to stage an approach and stop.
 - GitHub Actions run 53199109502 started a Modal CPU render. Final MP4 and visual QA are pending; this is not yet an accepted render.
+
+
+## Animated character motion proof — 2027-01-01
+
+| Asset | Creator/source | Source URL | Exact licence | Attribution required? | Commercial use allowed? | Modifications allowed? | Format/details | Planned adaptation |
+|---|---|---|---|---|---|---|---|---|
+| Black Boy Character (animated GLB) | Mint | https://mint.gg/free-3d-models/black-boy-character | CC0 1.0 Universal | No | Yes | Yes | Animated GLB, 1 skinned mesh, 17 joints, 16 embedded motion clips; downloaded file structurally inspected | Temporary motion-test performer only. Modern T-shirt, shorts and trainers are not suitable as final ancient Yoruba characters. |
+
+### Motion test result
+- GitHub Actions run 53199109502 completed successfully; Modal CPU render produced episode01_motion_test.mp4 (540×960, 24 fps, 120 frames / 5 seconds).
+- The rendered MP4 was downloaded and inspected at multiple timestamps. Two imported skinned characters visibly change from running/approaching to facing one another and gesturing. This is the first verified real-character motion proof after the rejected mannequin test.
+- This is a technical proof, not approved episode footage. The two performers are duplicate instances of the same modern-clothed child asset; the background composition is sparse and does not yet meet the storybook Yoruba village art direction.
+- Next iteration improves the imported environment framing, visible vegetation, sky and ground material while the final hero-character search continues.
