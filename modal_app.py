@@ -6,6 +6,7 @@ app = modal.App("african-legends-studio")
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("blender", "ffmpeg", "libegl1", "libgl1", "libgles2")
+    .pip_install("numpy")
     .add_local_file("blender/scene_test.py", remote_path="/root/scene_test.py")
 )
 
@@ -25,6 +26,8 @@ def render_smoke_test():
 
     output = "/renders/african_legends_smoke_test.mp4"
     os.makedirs("/renders", exist_ok=True)
+    blender_env = dict(os.environ)
+    blender_env["PYTHONPATH"] = "/usr/local/lib/python3.11/site-packages:" + blender_env.get("PYTHONPATH", "")
     subprocess.run(
         [
             "blender",
@@ -35,6 +38,7 @@ def render_smoke_test():
             output,
         ],
         check=True,
+        env=blender_env,
     )
     if not os.path.isfile(output + ".done"):
         raise RuntimeError("Blender did not finish the scene render; completion marker is missing")
