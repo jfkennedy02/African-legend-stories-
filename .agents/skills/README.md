@@ -13,7 +13,7 @@ These project-local Agent Skills were curated for African Legends: Storybook 3D 
 | video-editing | [kmilo93sd/agent-video-editor](https://github.com/kmilo93sd/agent-video-editor) | Hook/retention, pacing, transitions, sound effects, audio levels, colour and final review. |
 
 ## Installation and licence notes
-- Installed as project-local Agent Skills under `.agents/skills/`, so compatible coding agents can read them from the repository.
+- Canonical skill content and supporting references are stored under `.agents/skills/`. Seven Claude Code entry points are also installed under `.claude/skills/`; each points to the canonical skill so Claude Code can discover it natively. `AGENTS.md` and `CLAUDE.md` explain the project-specific loading order.
 - MIT licence texts are preserved in `THIRD_PARTY_LICENSES/`.
 - The skill documentation and helper scripts were copied selectively; the source repositories' media, sample characters, private reference videos and unrelated engine projects were not copied.
 - No third-party npm/Python packages, cloud services or paid subscriptions were installed by this commit. Helper scripts still require dependency review and testing before production use.
