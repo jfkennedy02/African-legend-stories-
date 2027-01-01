@@ -1,6 +1,6 @@
 # Claude Code project instructions
 
-Read `AGENTS.md` first. This repository contains curated project-local Agent Skills under `.agents/skills/`. Load the relevant `SKILL.md` and the references it links to before planning or executing production work.
+Read `AGENTS.md` first. This repository contains Claude Code skill entry points under `.claude/skills/` and canonical skill content plus references under `.agents/skills/`. Load the relevant skill and its references before planning or executing production work. The Claude entry points point to the canonical files; do not treat them as separate implementations.
 
 For African Legends animation, use this order:
 1. `.agents/skills/procedural-blender-animation/SKILL.md`
