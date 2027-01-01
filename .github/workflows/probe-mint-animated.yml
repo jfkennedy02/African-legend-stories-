@@ -1,0 +1,29 @@
+name: Verify free animated Black Boy GLB
+
+on:
+  push:
+    paths:
+      - "tools/probe_mint_animated.py"
+      - ".github/workflows/probe-mint-animated.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  download-and-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download and inspect public animated GLB
+        run: python tools/probe_mint_animated.py
+      - name: Upload verified GLB
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-boy-character-animated-glb
+          path: assets/downloads/black-boy-character-animated.glb
+          if-no-files-found: error
+          retention-days: 14
