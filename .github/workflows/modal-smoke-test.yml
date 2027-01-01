@@ -2,12 +2,30 @@ name: Modal CPU Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "tools/probe_blendkit.py"
+      - ".github/workflows/modal-smoke-test.yml"
 
 permissions:
   contents: read
 
 jobs:
+  probe-blendkit:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Query public Blendkit metadata for Tebogo
+        run: |
+          python -m pip install requests
+          python tools/probe_blendkit.py
+
   render-smoke-test:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
