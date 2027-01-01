@@ -1,14 +1,8 @@
-"""Initial Modal entry point for a CPU-first Blender smoke test.
-
-This is a cloud-rendering scaffold. Credentials are supplied only through
-Modal's environment variables; never place tokens in this file.
-"""
+"""Modal entry point for the African Legends Blender smoke test."""
 import modal
 
 app = modal.App("african-legends-studio")
 
-# Blender's background process still loads EGL/OpenGL runtime libraries.
-# Install the runtime libraries explicitly so headless rendering can start.
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("blender", "ffmpeg", "libegl1", "libgl1", "libgles2")
@@ -42,10 +36,20 @@ def render_smoke_test():
         ],
         check=True,
     )
+    if not os.path.isfile(output) or os.path.getsize(output) == 0:
+        raise RuntimeError("Blender did not produce a non-empty MP4")
     volume.commit()
-    return output
+    with open(output, "rb") as video:
+        return video.read()
 
 
 @app.local_entrypoint()
 def main():
-    print(render_smoke_test.remote())
+    from pathlib import Path
+
+    output = Path("renders/african_legends_smoke_test.mp4")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    video_bytes = render_smoke_test.remote()
+    output.write_bytes(video_bytes)
+    print(f"VIDEO_ARTIFACT={output}")
+    print(f"VIDEO_SIZE_BYTES={output.stat().st_size}")
